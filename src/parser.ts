@@ -1,5 +1,6 @@
 import {Project, SyntaxKind} from "ts-morph"
-
+import { generateJsDoc } from './ai'
+    
 export async function analyzeFile(filePath: string) {
     const project = new Project({
         tsConfigFilePath: "tsconfig.json" 
