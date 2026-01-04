@@ -1,35 +1,72 @@
-import OpenAI from "openai";
-
-const client = new OpenAI({
-  apiKey: process.env.OPENAI_API_KEY
-});
-
-export async function generateJsDoc(input: {
+type JsDocInput = {
   name: string;
   params: string[];
   returnType: string;
   decorators: string[];
-  context: "controller" | "service" | "function";
-}) {
+  context: string;
+};
+
+async function callOllama(prompt: string): Promise<string | null> {
+  try {
+    const res = await fetch("http://localhost:11434/api/generate", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        model: "deepseek-coder:6.7b",
+        prompt,
+        stream: false
+      })
+    });
+
+    if (!res.ok) {
+      const err = await res.text();
+      console.error("Ollama error:", err);
+      return null;
+    }
+
+    const data = await res.json();
+    return data.response?.trim() ?? null;
+  } catch (err) {
+    console.error("Ollama fetch failed:", err);
+    return null;
+  }
+}
+
+
+function fallbackJsDoc(input: JsDocInput): string {
+  const params = input.params
+    .map(p => ` * @param ${p}`)
+    .join("\n");
+
+  return `
+/**
+ * ${input.name}
+ *
+${params}
+ * @returns ${input.returnType}
+ */
+  `.trim();
+}
+
+export async function generateJsDoc(
+  input: JsDocInput
+): Promise<string> {
   const prompt = `
 Generate a concise JSDoc comment for a TypeScript ${input.context}.
-
-Rules:
-- Return ONLY a JSDoc block
-- Do NOT include code
-- Be accurate and concise
-- Use @param and @returns
+Return ONLY a valid JSDoc block.
 
 Method name: ${input.name}
-Decorators: ${input.decorators.join(", ") || "None"}
 Parameters: ${input.params.join(", ")}
 Return type: ${input.returnType}
+Decorators: ${input.decorators.join(", ")}
 `;
+  // 1️⃣ Try local AI (Ollama)
+  const aiResult = await callOllama(prompt);
+  console.log("Hello AI result :-",aiResult)
+  if (aiResult) return aiResult;
 
-  const res = await client.chat.completions.create({
-    model: "gpt-4o-mini",
-    messages: [{ role: "user", content: prompt }]
-  });
-
-  return res.choices[0].message.content?.trim();
+  // 2️⃣ Fallback (always works)
+  return fallbackJsDoc(input);
 }

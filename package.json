@@ -1,27 +1,39 @@
 {
-  "name": "npm-project",
-  "version": "1.0.0",
-  "description": "",
-  "main": "index.js",
+  "name": "sidread",
+  "version": "0.1.0",
+  "description": "AI-powered JSDoc generator for TypeScript using local AI (Ollama)",
+  "main": "dist/cli.js",
+  "bin": {
+    "sidread": "dist/cli.js"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1",
     "build": "tsc"
   },
-  "keywords": [],
-  "author": "",
-  "license": "ISC",
+  "keywords": [
+    "typescript",
+    "jsdoc",
+    "documentation",
+    "cli",
+    "ai",
+    "ollama",
+    "nest",
+    "codegen"
+  ],
+  "author": "Siddharth Shukla",
+  "license": "None",
   "dependencies": {
-    "@nestjs/cli": "^11.0.14",
     "commander": "^14.0.2",
-    "openai": "^6.15.0",
+    "dotenv": "^17.2.3",
     "ts-morph": "^27.0.2"
   },
   "devDependencies": {
     "@types/node": "^25.0.3",
     "ts-node": "^10.9.2",
     "typescript": "^5.9.3"
-  },
-  "bin": {
-    "sidread": "dist/cli.js"
   }
 }
